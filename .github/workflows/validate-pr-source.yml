@@ -1,0 +1,33 @@
+name: Validate PR source branch
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - edited
+
+jobs:
+  plan:
+    name: main-branch-pr-source-check
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+
+    steps:
+      - name: Validate source branch
+        run: |
+          echo "Target branch: $GITHUB_BASE_REF"
+          echo "Source branch: $GITHUB_HEAD_REF"
+
+          if [ "$GITHUB_HEAD_REF" != "develop" ]; then
+            echo "::error::Pull requests to main are only allowed from develop. Current source branch is '$GITHUB_HEAD_REF'."
+            exit 1
+          fi
+          echo "Valid PR source branch."
